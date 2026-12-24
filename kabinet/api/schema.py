@@ -677,8 +677,6 @@ class DefinitionInput(BaseModel):
     'Whether the action is pure: same args always produce the same result and no side effects — its results are replayable/cacheable. Implies idempotent. Incompatible with stateful and with IRREVERSIBLE effects.\nDefault: False'
     idempotent: Annotated[bool | None, GraphQLDefault('False')] = Field(default=None, description='Whether the action is idempotent: safe to run multiple times with the same args without changing the outcome — on ambiguous executor loss it may be freely re-dispatched.')
     'Whether the action is idempotent: safe to run multiple times with the same args without changing the outcome — on ambiguous executor loss it may be freely re-dispatched.\nDefault: False'
-    allow_probe: Annotated[bool | None, GraphQLDefault('False')] = Field(validation_alias=AliasChoices('allow_probe', 'allowProbe'), serialization_alias='allowProbe', default=None, description='Whether the action may be invoked as a probe: zero persistence, redis-held state, no history/replay/recovery. Only actions declaring this are callable via the call mutation.')
-    'Whether the action may be invoked as a probe: zero persistence, redis-held state, no history/replay/recovery. Only actions declaring this are callable via the call mutation.\nDefault: False'
     catalogs: Annotated[tuple[str, ...] | None, GraphQLDefault('[]')] = Field(default=None, description="Names of the UI catalogs that extend the base catalog (`base@1`, always applied) for this definition's validator calls. Unknown names yield an unknown_catalog warning; conflicting operation definitions across catalogs are a registration error.")
     "Names of the UI catalogs that extend the base catalog (`base@1`, always applied) for this definition's validator calls. Unknown names yield an unknown_catalog warning; conflicting operation definitions across catalogs are a registration error.\nDefault: []"
     protocols: Annotated[tuple[str, ...] | None, GraphQLDefault('[]')] = Field(default=None, description="Where the action means to hook in (`on_scene_annotation`): hints a caller filters on, stored beside the protocols the server infers. Not a contract, and not part of the action's hash.")
@@ -1865,7 +1863,7 @@ Arguments:
         _data['qualifiers'] = qualifiers
     return DeclareResourceInput.model_validate(_data)
 
-def definition_input(key: str, version: str, name: str, kind: ActionKind, description: str | None | UnsetType=UNSET, collections: Iterable[str] | UnsetType=UNSET, stateful: bool | UnsetType=UNSET, pure: bool | UnsetType=UNSET, idempotent: bool | UnsetType=UNSET, allow_probe: bool | UnsetType=UNSET, catalogs: Iterable[str] | None | UnsetType=UNSET, protocols: Iterable[str] | UnsetType=UNSET, bloks: Iterable[ActionBlokInput] | UnsetType=UNSET, args: Iterable[ArgPortInput] | UnsetType=UNSET, returns: Iterable[ReturnPortInput] | UnsetType=UNSET, is_test_for: Iterable[TestTargetInput] | UnsetType=UNSET) -> DefinitionInput:
+def definition_input(key: str, version: str, name: str, kind: ActionKind, description: str | None | UnsetType=UNSET, collections: Iterable[str] | UnsetType=UNSET, stateful: bool | UnsetType=UNSET, pure: bool | UnsetType=UNSET, idempotent: bool | UnsetType=UNSET, catalogs: Iterable[str] | None | UnsetType=UNSET, protocols: Iterable[str] | UnsetType=UNSET, bloks: Iterable[ActionBlokInput] | UnsetType=UNSET, args: Iterable[ArgPortInput] | UnsetType=UNSET, returns: Iterable[ReturnPortInput] | UnsetType=UNSET, is_test_for: Iterable[TestTargetInput] | UnsetType=UNSET) -> DefinitionInput:
     """Creates a DefinitionInput
 
 Arguments:
@@ -1877,7 +1875,6 @@ Arguments:
     stateful: Whether the definition is stateful or not. If the definition is stateful, it can be used to create a stateful action. If the definition is not stateful, it cannot be used to create a stateful action
     pure: Whether the action is pure: same args always produce the same result and no side effects — its results are replayable/cacheable. Implies idempotent. Incompatible with stateful and with IRREVERSIBLE effects.
     idempotent: Whether the action is idempotent: safe to run multiple times with the same args without changing the outcome — on ambiguous executor loss it may be freely re-dispatched.
-    allow_probe: Whether the action may be invoked as a probe: zero persistence, redis-held state, no history/replay/recovery. Only actions declaring this are callable via the call mutation.
     catalogs: Names of the UI catalogs that extend the base catalog (`base@1`, always applied) for this definition's validator calls. Unknown names yield an unknown_catalog warning; conflicting operation definitions across catalogs are a registration error.
     protocols: Where the action means to hook in (`on_scene_annotation`): hints a caller filters on, stored beside the protocols the server infers. Not a contract, and not part of the action's hash.
     bloks: The action's own bloks, at most one per context: how a client shows a run of it (PANEL in a task panel, SCENE a 3D view, as a `Space` placing the run's dependencies). They name devices only by the action's dependency keys. Not part of the action's hash.
@@ -1900,8 +1897,6 @@ Arguments:
         _data['pure'] = pure
     if idempotent is not UNSET:
         _data['idempotent'] = idempotent
-    if allow_probe is not UNSET:
-        _data['allowProbe'] = allow_probe
     if catalogs is not UNSET:
         _data['catalogs'] = catalogs
     if protocols is not UNSET:
