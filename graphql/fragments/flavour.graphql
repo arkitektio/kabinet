@@ -30,6 +30,19 @@ fragment LabelSelector on LabelSelector {
   value
 }
 
+fragment Capability on Capability {
+  kind
+  name
+  description
+  required
+  target
+  readOnly
+  deviceClass
+  cap
+  min
+  hosts
+}
+
 fragment ListFlavour on Flavour {
   id
   name
@@ -57,6 +70,9 @@ fragment ListFlavour on Flavour {
     ...RamSelector
     ...OneApiSelector
     ...LabelSelector
+  }
+  capabilities {
+    ...Capability
   }
 }
 
