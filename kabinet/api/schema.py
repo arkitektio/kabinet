@@ -643,6 +643,7 @@ class DeclareBackendInput(BaseModel):
     """Input for declaring (registering or updating) a backend."""
     name: str = Field(description='The human-readable name of the backend.')
     kind: str = Field(description='The kind of backend (its runtime type).')
+    instance_id: str | None = Field(validation_alias=AliasChoices('instance_id', 'instanceId'), serialization_alias='instanceId', default=None, description='What tells this installation of the app from others on its device. With it, a new release of the app keeps the backend.')
     model_config = ConfigDict(frozen=True, extra='forbid', populate_by_name=True, use_enum_values=True)
 
 class DeclareResourceInput(BaseModel):
@@ -1833,16 +1834,19 @@ Arguments:
         _data['props'] = props
     return CustomReturnWidgetInput.model_validate(_data)
 
-def declare_backend_input(name: str, kind: str) -> DeclareBackendInput:
+def declare_backend_input(name: str, kind: str, instance_id: str | None | UnsetType=UNSET) -> DeclareBackendInput:
     """Creates a DeclareBackendInput
 
 Arguments:
     name: The human-readable name of the backend.
     kind: The kind of backend (its runtime type).
+    instance_id: What tells this installation of the app from others on its device. With it, a new release of the app keeps the backend.
 """
     _data: dict[str, builtins.object] = {}
     _data['name'] = name
     _data['kind'] = kind
+    if instance_id is not UNSET:
+        _data['instanceId'] = instance_id
     return DeclareBackendInput.model_validate(_data)
 
 def declare_resource_input(backend: IDCoercible, local_id: str, name: str | None | UnsetType=UNSET, qualifiers: Iterable[QualifierInput] | None | UnsetType=UNSET) -> DeclareResourceInput:
@@ -3676,7 +3680,7 @@ class RevokeApprovalMutation(BaseModel):
 class DeclareBackendMutation(BaseModel):
     """No documentation found for this operation."""
     declare_backend: Backend = Field(alias='declareBackend')
-    'Declare (register or update) a backend for the current client.'
+    'Declare (register or update) your backend. Declaring it again is its heartbeat.'
 
     class Arguments(BaseModel):
         """Arguments for DeclareBackend """
@@ -4453,14 +4457,15 @@ Returns:
         variables['id'] = id
         return self.execute(RevokeApprovalMutation, variables).revoke_approval
 
-    async def adeclare_backend(self, name: str, kind: str) -> Backend:
+    async def adeclare_backend(self, name: str, kind: str, instance_id: str | None | UnsetType=UNSET) -> Backend:
         """DeclareBackend 
 
-Declare (register or update) a backend for the current client.
+Declare (register or update) your backend. Declaring it again is its heartbeat.
 
 Args:
     name: The human-readable name of the backend.
     kind: The kind of backend (its runtime type).
+    instance_id: What tells this installation of the app from others on its device. With it, a new release of the app keeps the backend.
 
 Returns:
     Backend
@@ -4469,17 +4474,20 @@ Returns:
         _input: dict[str, builtins.object] = {}
         _input['name'] = name
         _input['kind'] = kind
+        if instance_id is not UNSET:
+            _input['instanceId'] = instance_id
         variables['input'] = _input
         return (await self.aexecute(DeclareBackendMutation, variables)).declare_backend
 
-    def declare_backend(self, name: str, kind: str) -> Backend:
+    def declare_backend(self, name: str, kind: str, instance_id: str | None | UnsetType=UNSET) -> Backend:
         """DeclareBackend 
 
-Declare (register or update) a backend for the current client.
+Declare (register or update) your backend. Declaring it again is its heartbeat.
 
 Args:
     name: The human-readable name of the backend.
     kind: The kind of backend (its runtime type).
+    instance_id: What tells this installation of the app from others on its device. With it, a new release of the app keeps the backend.
 
 Returns:
     Backend
@@ -4488,6 +4496,8 @@ Returns:
         _input: dict[str, builtins.object] = {}
         _input['name'] = name
         _input['kind'] = kind
+        if instance_id is not UNSET:
+            _input['instanceId'] = instance_id
         variables['input'] = _input
         return self.execute(DeclareBackendMutation, variables).declare_backend
 
