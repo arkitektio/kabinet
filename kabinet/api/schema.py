@@ -4257,6 +4257,38 @@ class SearchReleasesQuery(BaseModel):
         """Meta class for SearchReleases """
         document = 'query SearchReleases($search: String, $values: [ID!], $limit: Int, $offset: Int) {\n  options: releases(\n    filters: { search: $search, ids: $values }\n    pagination: { limit: $limit, offset: $offset }\n  ) {\n    value: id\n    label: name\n    __typename\n  }\n}'
 
+class GetReleaseUpdateQueryReleaseUpdate(BaseModel):
+    """A newer release of an app, and what it asks for that the one before it did not."""
+    typename: Literal['ReleaseUpdate'] = Field(alias='__typename', default='ReleaseUpdate', exclude=True)
+    release: Release
+    'The newer release.'
+    scopes: tuple[str, ...]
+    'The scopes it asks for besides.'
+    asks_for_more: bool = Field(alias='asksForMore')
+    'Whether it asks for anything besides: if not, only the images change.'
+    model_config = ConfigDict(frozen=True)
+
+class GetReleaseUpdateQueryRelease(BaseModel):
+    """A specific version of an app, bundling the flavours that can be deployed for it."""
+    typename: Literal['Release'] = Field(alias='__typename', default='Release', exclude=True)
+    id: ID
+    update: GetReleaseUpdateQueryReleaseUpdate | None = Field(default=None)
+    'The newer release an app running this one can be updated to, and what it asks for besides. Null when this is the newest. By version, without pre-releases; on a channel, its latest build.'
+    model_config = ConfigDict(frozen=True)
+
+class GetReleaseUpdateQuery(BaseModel):
+    """No documentation found for this operation."""
+    release: GetReleaseUpdateQueryRelease
+    'Return a single app release by its ID.'
+
+    class Arguments(BaseModel):
+        """Arguments for GetReleaseUpdate """
+        id: ID
+
+    class Meta:
+        """Meta class for GetReleaseUpdate """
+        document = 'fragment CpuSelector on CPUSelector {\n  minCount\n  frequency\n  arch\n  __typename\n}\n\nfragment CudaSelector on CudaSelector {\n  computeCapability\n  cudaVersion\n  memory\n  count\n  cudaCores\n  __typename\n}\n\nfragment LabelSelector on LabelSelector {\n  key\n  value\n  __typename\n}\n\nfragment OneApiSelector on OneApiSelector {\n  oneapiVersion\n  __typename\n}\n\nfragment RamSelector on RAMSelector {\n  min\n  __typename\n}\n\nfragment RocmSelector on RocmSelector {\n  apiVersion\n  apiThing\n  __typename\n}\n\nfragment FlavourBlok on FlavourBlok {\n  id\n  flavourId\n  key\n  context\n  default\n  description\n  hash\n  componentTree\n  vocab\n  demo\n  forModel\n  forNode\n  parseError\n  __typename\n}\n\nfragment ListFlavour on Flavour {\n  id\n  name\n  image {\n    imageString\n    buildAt\n    __typename\n  }\n  manifest\n  requirements {\n    key\n    service\n    description\n    optional\n    __typename\n  }\n  repo {\n    url\n    __typename\n  }\n  selectors {\n    kind\n    required\n    weight\n    ...CudaSelector\n    ...RocmSelector\n    ...CpuSelector\n    ...RamSelector\n    ...OneApiSelector\n    ...LabelSelector\n    __typename\n  }\n  __typename\n}\n\nfragment Release on Release {\n  id\n  version\n  channel\n  revision\n  app {\n    identifier\n    __typename\n  }\n  scopes\n  approvalDigest\n  mandateManifest\n  logoBlok {\n    ...FlavourBlok\n    __typename\n  }\n  flavours {\n    ...ListFlavour\n    __typename\n  }\n  __typename\n}\n\nquery GetReleaseUpdate($id: ID!) {\n  release(id: $id) {\n    id\n    update {\n      release {\n        ...Release\n        __typename\n      }\n      scopes\n      asksForMore\n      __typename\n    }\n    __typename\n  }\n}'
+
 class OciReposQuery(BaseModel):
     """No documentation found for this operation."""
     oci_repos: tuple[OciRepo, ...] = Field(alias='ociRepos')
@@ -5906,6 +5938,36 @@ Returns:
         if offset is not UNSET:
             variables['offset'] = offset
         return self.execute(SearchReleasesQuery, variables).options
+
+    async def aget_release_update(self, id: IDCoercible) -> GetReleaseUpdateQueryRelease:
+        """GetReleaseUpdate 
+
+Return a single app release by its ID.
+
+Args:
+    id (ID): No description
+
+Returns:
+    GetReleaseUpdateQueryRelease
+"""
+        variables: dict[str, builtins.object] = {}
+        variables['id'] = id
+        return (await self.aexecute(GetReleaseUpdateQuery, variables)).release
+
+    def get_release_update(self, id: IDCoercible) -> GetReleaseUpdateQueryRelease:
+        """GetReleaseUpdate 
+
+Return a single app release by its ID.
+
+Args:
+    id (ID): No description
+
+Returns:
+    GetReleaseUpdateQueryRelease
+"""
+        variables: dict[str, builtins.object] = {}
+        variables['id'] = id
+        return self.execute(GetReleaseUpdateQuery, variables).release
 
     async def aoci_repos(self) -> tuple[OciRepo, ...]:
         """OciRepos 
